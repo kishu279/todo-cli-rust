@@ -1,0 +1,36 @@
+
+create and update the .json file
+store the metadat about the file in the another file
+
+// basic
+(key value pair format using hasp map)
+{
+    "todos": [
+        key1: {title: "", description: "", done: false/true}
+    ]
+}
+
+
+
+// Advance (stored in the binary format)
+{
+    "user-details": {name: "", path: ""},
+    todos: [
+        "todo-1": {
+            title: "",
+            description: "",
+            success: false
+        }
+    ],
+}
+
+
+
+// workflow
+create / update -> file
+read file
+
+create todo
+update todo
+delete todo
+save todo
