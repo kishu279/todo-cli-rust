@@ -1,5 +1,4 @@
-use std::collections::HashMap;
-use std::fmt::format;
+use std::fs::{read_to_string, OpenOptions};
 use std::io;
 use std::fs::File;
 use std::io::prelude::*;
@@ -102,6 +101,8 @@ fn create_file(file_name: &String) {
 
     let formatted_string = format!("{}.txt", file_name.trim());
 
+    // check for the file before creation
+
     let path = Path::new(&formatted_string);
     let display = path.display();
 
@@ -110,7 +111,8 @@ fn create_file(file_name: &String) {
         Ok(file) => file,
     };
 
-    let buf_string = String::new();
+    let buf_string = LOREM_IPSUM;
+    // let buf_string = String::new();
 
     match file.write_all(buf_string.as_bytes()) {
         Err(why) => panic!("{}", why),
@@ -120,7 +122,59 @@ fn create_file(file_name: &String) {
 
 }
 
-fn update_file() {}
+fn update_file(file_name: &String) {
+    // first check file is present
+    // get the file content
+    // save the file content
+
+    // get the content
+    // let mut content = get_content(file_name);
+    let mut content = String::new();
+
+    let formatted_string = format!("{}.txt", file_name.trim());
+    let path = Path::new(&formatted_string);
+    let display = path.display();
+
+
+    // open the file in read/write mode
+    if let Ok(mut file) = OpenOptions::new().read(true).open(path) {
+        file.read_to_string(& mut content).expect("Failed to do so");
+        println!("Current content {}", content);
+    }
+
+    println!("Enter new content to write:");
+    let mut new_content = String::new();
+    io::stdin().read_line(&mut new_content).expect("Error while getting user input");
+
+    let mut file = match OpenOptions::new().write(true).truncate(true).open(&path) {
+        Err(_) => OpenOptions::new().write(true).create(true).open(&path).expect("Failed to create file"),
+        Ok(file) => file,
+    };
+
+    match file.write_all(new_content.as_bytes()) {
+        Ok(_) => println!("{} contains:\n{}", path.display(), new_content),
+        Err(why) => println!("Error: {}", why),
+    }
+
+}
+
+fn get_content(file_name: &String) -> String {
+    // get the content of the file before update
+    let formatted_string = format!("{}.txt", file_name.trim());
+    let path = Path::new(&formatted_string);
+    let display = path.display();
+    
+    // read the file
+    let content = match read_to_string(path) {
+        Ok( content) => content,
+        Err(why) => {
+            println!("Error :- {}", why);
+            return format!("Create the file first named {}", file_name);
+        },
+    };
+
+    return content;
+}
 
 fn main() {
     // user choice    
@@ -144,12 +198,24 @@ fn main() {
                         println!("Enter Todo Title");
                         let mut file_name = String::new();
                         io::stdin().read_line(& mut file_name).expect("failed to get user input");
-
+                        
                         println!("Creating File .... {}.txt", file_name.trim());
-
+                        
                         create_file(&file_name);
                     },
-                    UserChoice::Update => println!("Update Todo"),
+                    UserChoice::Update => {
+                        // get the file name
+                        // get the content
+                        // change the content
+                        println!("Enter Todo Title");
+                        let mut file_name = String::new();
+                        io::stdin().read_line(& mut file_name).expect("failed to get user input");
+
+                        // call the function for updating
+                        update_file(&file_name);
+
+
+                    },
                     UserChoice::Delete => println!("Delete Todo"),
                     UserChoice::Read => println!("Read Todo"),
                     UserChoice::Quit => println!("Quitting"),
@@ -162,3 +228,5 @@ fn main() {
 
     
 }
+
+
